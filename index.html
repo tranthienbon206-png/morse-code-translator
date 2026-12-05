@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Công cụ dịch mã Morse</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: Roboto, sans-serif;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #d99b00;
+            box-shadow: 0 0 0 3px #fef3c7;
+        }
+    </style>
+</head>
+
+<body class="bg-white text-slate-900">
+    <main class="mx-auto max-w-3xl p-4 sm:p-6">
+        <section class="rounded-2xl border border-slate-200 p-5 shadow-sm sm:p-7">
+            <div class="mb-6">
+                <h2 class="text-xl font-bold sm:text-2xl">Công cụ dịch mã Morse</h2>
+                <p class="mt-2 text-sm text-slate-500">
+                    Chuyển văn bản thành mã Morse hoặc giải mã Morse thành văn bản nhanh chóng.
+                </p>
+            </div>
+
+            <div class="mb-5 flex flex-wrap gap-2">
+                <button id="encodeTab" class="rounded-lg bg-amber-300 px-5 py-3 text-sm font-semibold">
+                    Văn bản → Morse
+                </button>
+                <button id="decodeTab"
+                    class="rounded-lg border border-slate-300 px-5 py-3 text-sm font-semibold hover:bg-slate-50">
+                    Morse → Văn bản
+                </button>
+            </div>
+
+            <label id="inputLabel" for="inputText" class="mb-2 block text-sm font-semibold">
+                Nhập văn bản
+            </label>
+
+            <textarea id="inputText" rows="5" placeholder="Nhập nội dung cần chuyển đổi..."
+                class="w-full resize-y rounded-xl border border-slate-300 p-4 text-sm"></textarea>
+
+            <div class="mt-4 flex flex-wrap gap-3">
+                <button id="convertBtn"
+                    class="rounded-lg bg-amber-300 px-6 py-3 text-sm font-semibold hover:bg-amber-400">
+                    Chuyển đổi
+                </button>
+                <button id="clearBtn"
+                    class="rounded-lg border border-slate-300 px-5 py-3 text-sm font-semibold hover:bg-slate-50">
+                    Xóa nội dung
+                </button>
+            </div>
+
+            <div class="mt-6">
+                <div class="mb-2 flex items-center justify-between gap-2">
+                    <label for="outputText" class="text-sm font-semibold">Kết quả</label>
+                    <button id="copyBtn"
+                        class="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold hover:bg-slate-50">
+                        Sao chép
+                    </button>
+                </div>
+
+                <textarea id="outputText" rows="5" readonly placeholder="Kết quả sẽ hiển thị ở đây..."
+                    class="w-full resize-y rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm"></textarea>
+            </div>
+
+            <p id="message" class="mt-3 min-h-5 text-sm" aria-live="polite"></p>
+
+            <div class="mt-7 rounded-xl bg-slate-50 p-4">
+                <h3 class="mb-3 font-bold">Bảng mã Morse cơ bản</h3>
+                <div class="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
+                    <p><b>A:</b> .-</p>
+                    <p><b>B:</b> -...</p>
+                    <p><b>C:</b> -.-.</p>
+                    <p><b>D:</b> -..</p>
+                    <p><b>E:</b> .</p>
+                    <p><b>F:</b> ..-.</p>
+                    <p><b>G:</b> --.</p>
+                    <p><b>H:</b> ....</p>
+                    <p><b>I:</b> ..</p>
+                    <p><b>J:</b> .---</p>
+                    <p><b>K:</b> -.-</p>
+                    <p><b>L:</b> .-..</p>
+                    <p><b>M:</b> --</p>
+                    <p><b>N:</b> -.</p>
+                    <p><b>O:</b> ---</p>
+                    <p><b>P:</b> .--.</p>
+                    <p><b>Q:</b> --.-</p>
+                    <p><b>R:</b> .-.</p>
+                    <p><b>S:</b> ...</p>
+                    <p><b>T:</b> -</p>
+                    <p><b>U:</b> ..-</p>
+                    <p><b>V:</b> ...-</p>
+                    <p><b>W:</b> .--</p>
+                    <p><b>X:</b> -..-</p>
+                    <p><b>Y:</b> -.--</p>
+                    <p><b>Z:</b> --..</p>
+                </div>
+                <p class="mt-3 text-xs text-slate-500">
+                    Dấu cách giữa các ký tự được biểu thị bằng một khoảng trắng, giữa các từ bằng dấu /.
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const morseCode = {
+            A: ".-", B: "-...", C: "-.-.", D: "-..", E: ".",
+            F: "..-.", G: "--.", H: "....", I: "..", J: ".---",
+            K: "-.-", L: ".-..", M: "--", N: "-.", O: "---",
+            P: ".--.", Q: "--.-", R: ".-.", S: "...", T: "-",
+            U: "..-", V: "...-", W: ".--", X: "-..-", Y: "-.--",
+            Z: "--..",
+            0: "-----", 1: ".----", 2: "..---", 3: "...--",
+            4: "....-", 5: ".....", 6: "-....", 7: "--...",
+            8: "---..", 9: "----.",
+            ".": ".-.-.-", ",": "--..--", "?": "..--..",
+            "'": ".----.", "!": "-.-.--", "/": "-..-.",
+            "(": "-.--.", ")": "-.--.-", "&": ".-...",
+            ":": "---...", ";": "-.-.-.", "=": "-...-",
+            "+": ".-.-.", "-": "-....-", "_": "..--.-",
+            '"': ".-..-.", "$": "...-..-", "@": ".--.-."
+        };
+
+        const reverseMorse = Object.fromEntries(
+            Object.entries(morseCode).map(([key, value]) => [value, key])
+        );
+
+        const inputText = document.getElementById("inputText");
+        const outputText = document.getElementById("outputText");
+        const inputLabel = document.getElementById("inputLabel");
+        const encodeTab = document.getElementById("encodeTab");
+        const decodeTab = document.getElementById("decodeTab");
+        const message = document.getElementById("message");
+
+        let currentMode = "encode";
+
+        function showMessage(text, error = false) {
+            message.textContent = text;
+            message.className = "mt-3 min-h-5 text-sm " +
+                (error ? "text-red-600" : "text-green-700");
+        }
+
+        function encode(text) {
+            return text.toUpperCase().split(/\s+/).map(word => {
+                return [...word].map(char => {
+                    return morseCode[char] || "";
+                }).filter(Boolean).join(" ");
+            }).join(" / ");
+        }
+
+        function decode(text) {
+            const words = text.trim().split(/\s*\/\s*/);
+
+            return words.map(word => {
+                return word.trim().split(/\s+/).map(code => {
+                    return reverseMorse[code] || "";
+                }).join("");
+            }).join(" ");
+        }
+
+        function convert() {
+            const value = inputText.value.trim();
+
+            if (!value) {
+                outputText.value = "";
+                showMessage("Vui lòng nhập nội dung cần chuyển đổi.", true);
+                return;
+            }
+
+            if (currentMode === "encode") {
+                const unsupported = [...value.toUpperCase()].filter(char =>
+                    !/\s/.test(char) && !morseCode[char]
+                );
+
+                if (unsupported.length) {
+                    showMessage("Có ký tự chưa được hỗ trợ: " + [...new Set(unsupported)].join(", "), true);
+                    return;
+                }
+
+                outputText.value = encode(value);
+            } else {
+                const valid = /^[.\-\s/]+$/.test(value);
+
+                if (!valid) {
+                    showMessage("Mã Morse chỉ được chứa dấu chấm, gạch ngang, khoảng trắng và dấu /.", true);
+                    return;
+                }
+
+                const codes = value.replace(/\//g, " ").trim().split(/\s+/);
+                const invalid = codes.filter(code => !reverseMorse[code]);
+
+                if (invalid.length) {
+                    showMessage("Mã Morse không hợp lệ: " + [...new Set(invalid)].join(", "), true);
+                    return;
+                }
+
+                outputText.value = decode(value);
+            }
+
+            showMessage("Chuyển đổi thành công!");
+        }
+
+        function setMode(mode) {
+            currentMode = mode;
+            inputText.value = "";
+            outputText.value = "";
+            message.textContent = "";
+
+            if (mode === "encode") {
+                inputLabel.textContent = "Nhập văn bản";
+                inputText.placeholder = "Ví dụ: XIN CHAO BAN";
+                encodeTab.className = "rounded-lg bg-amber-300 px-5 py-3 text-sm font-semibold";
+                decodeTab.className = "rounded-lg border border-slate-300 px-5 py-3 text-sm font-semibold hover:bg-slate-50";
+            } else {
+                inputLabel.textContent = "Nhập mã Morse";
+                inputText.placeholder = "Ví dụ: -.. .- -. / -.-. .... .- ---";
+                decodeTab.className = "rounded-lg bg-amber-300 px-5 py-3 text-sm font-semibold";
+                encodeTab.className = "rounded-lg border border-slate-300 px-5 py-3 text-sm font-semibold hover:bg-slate-50";
+            }
+        }
+
+        encodeTab.addEventListener("click", () => setMode("encode"));
+        decodeTab.addEventListener("click", () => setMode("decode"));
+        document.getElementById("convertBtn").addEventListener("click", convert);
+
+        document.getElementById("clearBtn").addEventListener("click", () => {
+            inputText.value = "";
+            outputText.value = "";
+            showMessage("Đã xóa nội dung.");
+        });
+
+        document.getElementById("copyBtn").addEventListener("click", async () => {
+            if (!outputText.value) {
+                showMessage("Chưa có kết quả để sao chép.", true);
+                return;
+            }
+
+            try {
+                await navigator.clipboard.writeText(outputText.value);
+                showMessage("Đã sao chép kết quả!");
+            } catch {
+                showMessage("Trình duyệt không hỗ trợ sao chép tự động.", true);
+            }
+        });
+    </script>
+</body>
+
+</html>
